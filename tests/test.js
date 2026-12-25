@@ -1,0 +1,11 @@
+const test=require("node:test"),a=require("node:assert/strict"),R=require("../sim.js"),{Q,V,Filter,Flight,SENS,CAR,G}=R;
+const near=(x,y,e,m)=>a.ok(Math.abs(x-y)<=e,`${m||""} ${x} vs ${y}`);
+test("rotations keep length and undo themselves",()=>{const q=Q.unit([.3,-.2,.7,.4]),M=Q.mat(q),v=[1,2,-3];near(V.len(R.rot(M,v)),V.len(v),1e-12);R.rotT(M,R.rot(M,v)).forEach((x,i)=>near(x,v[i],1e-12));});
+test("the filter follows a perfectly measured free fall",()=>{const s={...SENS,p0:.01,v0:.01,th0:1e-4,ba0:1e-4,bg0:1e-6},f=new Filter([0,0,1000],[3,0,0],[1,0,0,0],s);for(let i=0;i<500;i++)f.predict([0,0,0],[0,0,0],.01);near(f.p[0],15,1e-6);near(f.p[2],1000-.5*G*25,1e-6);near(f.v[2],-G*5,1e-9);});
+test("a measurement never raises uncertainty, and the matrix stays symmetric",()=>{const f=new Filter([0,0,100],[0,0,0],[1,0,0,0],SENS);for(let i=0;i<50;i++)f.predict([0,0,G],[0,0,0],.01);const b=Array.from({length:18},(_,i)=>f.P[i*19]);f.radar(85.1,.3);for(let i=0;i<18;i++){a.ok(f.P[i*19]<=b[i]+1e-12);a.ok(f.P[i*19]>0);for(let j=0;j<18;j++)near(f.P[i*18+j],f.P[j*18+i],1e-12);}});
+test("GPS slope with tilt in the radar update matches a finite difference",()=>{const q=Q.unit(Q.rotvec([.1,-.15,.3])),h=q=>-CAR.cg*Q.mat(q)[8],e=1e-6,M=Q.mat(q);for(const[i,g]of[[0,M[7]*CAR.cg],[1,-M[6]*CAR.cg]]){const d=[0,0,0];d[i]=e;near((h(Q.mul(q,Q.rotvec(d)))-h(q))/e,g,1e-4,"axis "+i);}});
+test("a wild reading is rejected",()=>{const f=new Filter([0,0,100],[0,0,0],[1,0,0,0],{...SENS,p0:.5});const z=f.p[2];f.radar(60,.3);a.equal(f.p[2],z);a.equal(f.rej,1);});
+test("the filter finds a gyro bias it was never told",()=>{const f=new Flight({seed:55});f.bg=[.004,-.003,0];f.run();near(f.kf.bg[0],f.bg[0],.001);near(f.kf.bg[1],f.bg[1],.001);});
+test("same seed, same flight",()=>a.deepEqual(new Flight({seed:77}).run(),new Flight({seed:77}).run()));
+test("fuel burned matches thrust",()=>{const f=new Flight({seed:3,nav:"truth"});let imp=0;const m0=f.fuel;while(!f.done){f.step();imp+=f.thr*CAR.Tmax*f.thrustScale*f.dt;}near((m0-f.fuel)*CAR.isp*G/imp,1,.01);});
+test("the filter's stated uncertainty is about right (12 flights)",()=>{let s=0;for(let i=0;i<12;i++)s+=new Flight({seed:300+i}).run().nees/12;a.ok(s>4&&s<9,"mean squared error over stated variance, 6 expected: "+s);});
