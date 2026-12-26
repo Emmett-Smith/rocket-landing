@@ -1,5 +1,7 @@
 # Landing a rocket on noisy sensors
 
+**[Open it in your browser](https://emmett-smith.github.io/rocket-landing/web/)**. Nothing to install.
+
 A booster falls from 5 km and has one chance to stop at a pad. It never knows its true position, speed or tilt. A Kalman filter written from scratch estimates them from a drifting motion sensor, GPS and a radar altimeter, and the rocket steers on that estimate.
 
 Open [web/index.html](web/index.html) in a browser. No install, works offline.
