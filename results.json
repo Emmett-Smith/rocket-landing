@@ -1,0 +1,508 @@
+{
+ "normal": {
+  "n": 300,
+  "ok": 298,
+  "ci": [
+   0.976,
+   0.998
+  ],
+  "why": {
+   "legs gave way": 2
+  },
+  "down": 1.685,
+  "side": 3.09,
+  "miss": 8.938,
+  "fuel": 1959.101,
+  "lit": 4184.454,
+  "burn": 29.15,
+  "nees": 6.7
+ },
+ "formula": {
+  "n": 200,
+  "ok": 65,
+  "ci": [
+   0.264,
+   0.393
+  ],
+  "why": {
+   "fell in the sea": 101,
+   "legs gave way": 31,
+   "tipped over": 3
+  },
+  "down": 1.712,
+  "side": 3.072,
+  "miss": 45.088,
+  "fuel": 2291.478,
+  "lit": 4194.087,
+  "burn": 25.42,
+  "nees": 6.12
+ },
+ "raw": {
+  "n": 60,
+  "ok": 42,
+  "ci": [
+   0.575,
+   0.801
+  ],
+  "why": {
+   "legs gave way": 8,
+   "fell in the sea": 10
+  },
+  "down": 1.911,
+  "side": 3.492,
+  "miss": 14.834,
+  "fuel": 2011.811,
+  "lit": 4129.012,
+  "burn": 28.81,
+  "nees": 6.31
+ },
+ "wind0": {
+  "n": 60,
+  "ok": 60,
+  "ci": [
+   0.94,
+   1
+  ],
+  "why": {},
+  "down": 1.264,
+  "side": 3.49,
+  "miss": 5.083,
+  "fuel": 2089.573,
+  "lit": 4189.472,
+  "burn": 27.79,
+  "nees": 5.88
+ },
+ "formula-wind0": {
+  "n": 60,
+  "ok": 40,
+  "ci": [
+   0.541,
+   0.773
+  ],
+  "why": {
+   "tipped over": 18,
+   "legs gave way": 2
+  },
+  "down": 1.435,
+  "side": 5.166,
+  "miss": 12.284,
+  "fuel": 2415.54,
+  "lit": 4189.472,
+  "burn": 25.15,
+  "nees": 5.84
+ },
+ "wind4": {
+  "n": 60,
+  "ok": 60,
+  "ci": [
+   0.94,
+   1
+  ],
+  "why": {},
+  "down": 1.431,
+  "side": 3.189,
+  "miss": 6.985,
+  "fuel": 2039.885,
+  "lit": 4165.416,
+  "burn": 27.95,
+  "nees": 6.15
+ },
+ "formula-wind4": {
+  "n": 60,
+  "ok": 30,
+  "ci": [
+   0.377,
+   0.623
+  ],
+  "why": {
+   "tipped over": 25,
+   "legs gave way": 5
+  },
+  "down": 1.84,
+  "side": 5.024,
+  "miss": 14.604,
+  "fuel": 2255.448,
+  "lit": 4165.416,
+  "burn": 25.23,
+  "nees": 6.08
+ },
+ "wind11": {
+  "n": 60,
+  "ok": 41,
+  "ci": [
+   0.558,
+   0.787
+  ],
+  "why": {
+   "legs gave way": 11,
+   "tipped over": 1,
+   "fell in the sea": 7
+  },
+  "down": 1.737,
+  "side": 4.124,
+  "miss": 14.947,
+  "fuel": 1943.952,
+  "lit": 4167.071,
+  "burn": 29.1,
+  "nees": 6.3
+ },
+ "formula-wind11": {
+  "n": 60,
+  "ok": 4,
+  "ci": [
+   0.026,
+   0.159
+  ],
+  "why": {
+   "fell in the sea": 53,
+   "legs gave way": 3
+  },
+  "down": 2.422,
+  "side": 4.171,
+  "miss": 97.297,
+  "fuel": 2453.712,
+  "lit": 4167.071,
+  "burn": 25.04,
+  "nees": 5.8
+ },
+ "wind14": {
+  "n": 60,
+  "ok": 7,
+  "ci": [
+   0.058,
+   0.222
+  ],
+  "why": {
+   "fell in the sea": 42,
+   "legs gave way": 9,
+   "tipped over": 2
+  },
+  "down": 5.348,
+  "side": 7.034,
+  "miss": 80.654,
+  "fuel": 2328.267,
+  "lit": 4181.208,
+  "burn": 25.44,
+  "nees": 6.08
+ },
+ "formula-wind14": {
+  "n": 60,
+  "ok": 0,
+  "ci": [
+   0,
+   0.06
+  ],
+  "why": {
+   "fell in the sea": 59,
+   "legs gave way": 1
+  },
+  "down": null,
+  "side": null,
+  "miss": 154.337,
+  "fuel": null,
+  "lit": 4181.208,
+  "burn": null,
+  "nees": 5.78
+ },
+ "wind17": {
+  "n": 60,
+  "ok": 0,
+  "ci": [
+   0,
+   0.06
+  ],
+  "why": {
+   "fell in the sea": 58,
+   "legs gave way": 2
+  },
+  "down": null,
+  "side": null,
+  "miss": 129.618,
+  "fuel": null,
+  "lit": 4206.409,
+  "burn": null,
+  "nees": 5.9
+ },
+ "formula-wind17": {
+  "n": 60,
+  "ok": 0,
+  "ci": [
+   0,
+   0.06
+  ],
+  "why": {
+   "fell in the sea": 60
+  },
+  "down": null,
+  "side": null,
+  "miss": 210.837,
+  "fuel": null,
+  "lit": 4206.409,
+  "burn": null,
+  "nees": 5.76
+ },
+ "light0.6": {
+  "n": 80,
+  "ok": 79,
+  "ci": [
+   0.933,
+   0.998
+  ],
+  "why": {
+   "legs gave way": 1
+  },
+  "down": 1.442,
+  "side": 3.387,
+  "miss": 9.934,
+  "fuel": 1222.715,
+  "lit": 6067.971,
+  "burn": 36.54,
+  "nees": 6.38
+ },
+ "light0.65": {
+  "n": 80,
+  "ok": 79,
+  "ci": [
+   0.933,
+   0.998
+  ],
+  "why": {
+   "tipped over": 1
+  },
+  "down": 1.579,
+  "side": 2.889,
+  "miss": 9.134,
+  "fuel": 1682.858,
+  "lit": 4856.14,
+  "burn": 32.06,
+  "nees": 6.44
+ },
+ "light0.75": {
+  "n": 80,
+  "ok": 79,
+  "ci": [
+   0.933,
+   0.998
+  ],
+  "why": {
+   "legs gave way": 1
+  },
+  "down": 1.751,
+  "side": 3.112,
+  "miss": 8.76,
+  "fuel": 2148.411,
+  "lit": 3691.624,
+  "burn": 26.56,
+  "nees": 6.52
+ },
+ "light0.8": {
+  "n": 80,
+  "ok": 76,
+  "ci": [
+   0.878,
+   0.98
+  ],
+  "why": {
+   "tipped over": 1,
+   "legs gave way": 2,
+   "fell in the sea": 1
+  },
+  "down": 1.733,
+  "side": 3.329,
+  "miss": 9.83,
+  "fuel": 2357.418,
+  "lit": 3330.922,
+  "burn": 24.45,
+  "nees": 6.47
+ },
+ "light0.85": {
+  "n": 80,
+  "ok": 71,
+  "ci": [
+   0.8,
+   0.94
+  ],
+  "why": {
+   "legs gave way": 6,
+   "tipped over": 2,
+   "fell in the sea": 1
+  },
+  "down": 1.689,
+  "side": 3.536,
+  "miss": 9.016,
+  "fuel": 2478.334,
+  "lit": 3037.062,
+  "burn": 23.34,
+  "nees": 6.42
+ },
+ "light0.9": {
+  "n": 80,
+  "ok": 62,
+  "ci": [
+   0.672,
+   0.853
+  ],
+  "why": {
+   "fell in the sea": 8,
+   "legs gave way": 10
+  },
+  "down": 1.708,
+  "side": 2.976,
+  "miss": 11.575,
+  "fuel": 2572.954,
+  "lit": 2791.243,
+  "burn": 21.83,
+  "nees": 6.33
+ },
+ "light0.95": {
+  "n": 80,
+  "ok": 51,
+  "ci": [
+   0.528,
+   0.734
+  ],
+  "why": {
+   "legs gave way": 17,
+   "fell in the sea": 10,
+   "tipped over": 2
+  },
+  "down": 1.654,
+  "side": 3.551,
+  "miss": 14.835,
+  "fuel": 2736.517,
+  "lit": 2583.446,
+  "burn": 19.94,
+  "nees": 6.27
+ },
+ "leg": {
+  "n": 60,
+  "ok": 10,
+  "ci": [
+   0.093,
+   0.28
+  ],
+  "why": {
+   "legs gave way": 50
+  },
+  "down": 1.601,
+  "side": 4.088,
+  "miss": 8.81,
+  "fuel": 2086.478,
+  "lit": 4177.055,
+  "burn": 27.73,
+  "nees": 6.47
+ },
+ "fins": {
+  "n": 60,
+  "ok": 41,
+  "ci": [
+   0.558,
+   0.787
+  ],
+  "why": {
+   "fell in the sea": 11,
+   "legs gave way": 7,
+   "tipped over": 1
+  },
+  "down": 1.611,
+  "side": 4.604,
+  "miss": 15.689,
+  "fuel": 1663.309,
+  "lit": 4185.034,
+  "burn": 31.16,
+  "nees": 6.16
+ },
+ "noLight": {
+  "n": 60,
+  "ok": 0,
+  "ci": [
+   0,
+   0.06
+  ],
+  "why": {
+   "fell in the sea": 60
+  },
+  "down": null,
+  "side": null,
+  "miss": 237.454,
+  "fuel": null,
+  "lit": 4177.055,
+  "burn": null,
+  "nees": 5.75
+ },
+ "engineOut": {
+  "n": 60,
+  "ok": 56,
+  "ci": [
+   0.841,
+   0.974
+  ],
+  "why": {
+   "legs gave way": 4
+  },
+  "down": 1.787,
+  "side": 3.027,
+  "miss": 10.13,
+  "fuel": 315.614,
+  "lit": 3485.921,
+  "burn": 26.02,
+  "nees": 6.52
+ },
+ "gps": {
+  "n": 60,
+  "ok": 49,
+  "ci": [
+   0.701,
+   0.894
+  ],
+  "why": {
+   "legs gave way": 9,
+   "tipped over": 1,
+   "fell in the sea": 1
+  },
+  "down": 1.688,
+  "side": 2.834,
+  "miss": 15.4,
+  "fuel": 1963.037,
+  "lit": 4177.055,
+  "burn": 29,
+  "nees": 6.92
+ },
+ "valve": {
+  "n": 60,
+  "ok": 18,
+  "ci": [
+   0.199,
+   0.425
+  ],
+  "why": {
+   "legs gave way": 42
+  },
+  "down": 5.505,
+  "side": 2.451,
+  "miss": 11.549,
+  "fuel": 1699.752,
+  "lit": 4177.055,
+  "burn": 30.63,
+  "nees": 6.61
+ },
+ "gust": {
+  "n": 60,
+  "ok": 32,
+  "ci": [
+   0.409,
+   0.654
+  ],
+  "why": {
+   "tipped over": 15,
+   "legs gave way": 13
+  },
+  "down": 1.585,
+  "side": 4.867,
+  "miss": 16.977,
+  "fuel": 2084.584,
+  "lit": 4177.055,
+  "burn": 28.76,
+  "nees": 6.52
+ }
+}

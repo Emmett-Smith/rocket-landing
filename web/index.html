@@ -1,35 +1,52 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rocket landing with a Kalman filter</title>
-<style>
-:root{--ink:#e9eef2;--dim:#93a3b0;--line:#ffffff1f;--bg:#0c141b;--true:#e9eef2;--est:#ffb454;--raw:#6fb7ff;--ok:#7fd6a0;--bad:#ff7a6b;font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-*{box-sizing:border-box}body{margin:0}button,select,input{font:inherit;color:inherit}
-#stage{position:relative;height:100vh;min-height:620px;overflow:hidden}#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-.num{font-variant-numeric:tabular-nums}
-#top{position:absolute;left:28px;top:22px;max-width:430px;text-shadow:0 1px 12px #0009}h1{font-size:27px;line-height:1.12;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}#top p{margin:0;color:#d3dde4}
-#tele{position:absolute;left:28px;bottom:112px;display:grid;grid-template-columns:auto auto;gap:3px 18px;text-shadow:0 1px 8px #000c}#tele span{color:#c3cfd8}#tele b{font-weight:600;font-size:18px;text-align:right}
-#phase{position:absolute;left:28px;bottom:296px;font-size:22px;font-weight:600;text-shadow:0 1px 10px #000c}
-#nav{position:absolute;right:20px;top:20px;width:340px;background:#0c141bd9;border:1px solid var(--line);border-radius:10px;padding:14px 16px}#nav h2,.sec h2{font-size:16px;margin:0 0 2px;font-weight:600}#nav p{margin:0 0 8px;color:var(--dim);font-size:13px}
-#nav canvas{width:100%;height:112px;display:block}.key{display:flex;gap:14px;font-size:13px;color:var(--dim);margin:6px 0 8px;flex-wrap:wrap}.key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
-#bar{position:absolute;left:0;right:0;bottom:0;background:#0c141be6;border-top:1px solid var(--line);padding:12px 28px;display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap;min-height:90px}
-#bar label{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:14px}select,button{background:#1a2731;border:1px solid #ffffff2b;border-radius:7px;padding:7px 12px;color:var(--ink)}button{cursor:pointer}button:hover{background:#243541}button.go{background:var(--est);color:#1b1206;border-color:var(--est);font-weight:600}
-button[aria-pressed=true]{background:#5b2822;border-color:var(--bad)}:focus-visible{outline:2px solid var(--est);outline-offset:2px}.fault{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:14px}.fault button{padding:5px 10px;font-size:13px}
-#end{position:absolute;left:28px;top:138px;background:#0c141be8;border:1px solid var(--line);border-radius:12px;padding:14px 22px;display:none}#end b{font-size:24px;display:block}#end p{margin:4px 0 0;color:#cbd6de}
-#many{display:none;position:absolute;right:20px;top:20px;background:#0c141bd9;border:1px solid var(--line);border-radius:10px;padding:16px 20px}.many #many{display:block}.many #nav,.many #tele{display:none}.many #phase{bottom:112px}.tl{display:grid;grid-template-columns:14px 118px 34px 56px 34px auto;align-items:baseline;gap:8px;margin:2px 0}.tl i{width:12px;height:12px;border-radius:50%;align-self:center}.tl b{font-size:26px;text-align:right}.tl small{color:var(--dim);font-size:14px}#many p{margin:8px 0 0;color:var(--dim);font-size:13px}
-.sec{max-width:1080px;margin:0 auto;padding:54px 28px 10px}.sec h2{font-size:24px;margin-bottom:8px}.sec p{max-width:70ch;color:#c5d0d8}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:start}
-table{border-collapse:collapse;width:100%;font-size:14px}th{text-align:left;font-weight:500;color:var(--dim);padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}td{padding:7px 10px 7px 0;border-bottom:1px solid #ffffff12}td.r,th.r{text-align:right}
-#pads{width:100%;height:auto;display:block}.sec ol,.sec ul{max-width:72ch;color:#c5d0d8;padding-left:20px}.sec li{margin:6px 0}footer{color:var(--dim);max-width:1080px;margin:30px auto;padding:0 28px 50px;font-size:13px}
-@media(max-width:860px){#nav{width:auto;left:16px;right:16px;top:auto;bottom:330px;display:none}.two{grid-template-columns:minmax(0,1fr)}#top{left:16px;right:16px}#tele{left:16px;bottom:210px}#phase{left:16px;bottom:394px}#bar{padding:12px 16px}}
-</style></head><body>
-<div id="stage"><canvas id="gl" aria-label="3D view of the rocket landing"></canvas>
-<div id="top"><h1>Land a rocket on noisy sensors</h1><p>It never knows exactly where it is. A Kalman filter works that out from a drifting motion sensor, GPS and a radar altimeter.</p></div>
-<div id="phase"></div><div id="tele" class="num"></div>
-<div id="nav"><h2>Error in the computer's <select id="what" aria-label="What to compare" style="padding:2px 6px"><option value="tilt">tilt</option><option value="pos">position</option><option value="vel">speed</option></select></h2><p>Compared with the truth, last 15 seconds</p><canvas id="err"></canvas><div class="key"><span><i style="background:var(--est)"></i>Filter <b class="num" id="e1"></b></span><span><i style="background:var(--raw)"></i>Raw sensors <b class="num" id="e2"></b></span></div><p id="nowuse" style="margin:0"></p></div>
-<div id="end" role="status"></div><div id="many" class="num" role="status"></div>
-<div id="bar"><button class="go" id="new">New flight</button><button id="swarm">Fly 50 at once</button><label>Steer using <select id="mode"><option value="kalman">Kalman filter</option><option value="raw">Raw sensors</option><option value="truth">Perfect knowledge</option></select></label>
-<label>Wind <input type="range" id="wind" min="0" max="14" value="6" step="1"><span class="num" id="wv" style="min-width:4ch"></span></label><label>View <select id="cam"><option value="auto">Auto</option><option value="chase">Close</option><option value="pad">From the pad</option><option value="wide">Wide</option></select></label><label>Speed <select id="spd"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option><option value="0.33">Slow</option></select></label>
-<div class="fault">Break something: <button data-f="gps" aria-pressed="false">GPS</button><button data-f="radar" aria-pressed="false">Radar altimeter</button><button data-f="thrust" aria-pressed="false">Engine power</button><button data-f="gimbal" aria-pressed="false">Steering nozzle</button><button data-f="gust" aria-pressed="false">Side gust</button></div></div></div>
-<div class="sec"><h2>Does the filter matter?</h2><p id="lead"></p><div class="two"><div><svg id="pads" viewBox="0 0 430 430" role="img" aria-label="Where 500 flights touched down with the filter and with raw sensors"></svg><div class="key"><span><i style="background:var(--ok);height:8px;width:8px;border-radius:50%"></i>Landed</span><span><i style="background:var(--bad);height:8px;width:8px;border-radius:50%"></i>Lost</span><label><select id="which"><option value="kalman">Kalman filter</option><option value="raw">Raw sensors</option></select></label></div></div>
-<div><table class="num"><thead><tr><th>Condition</th><th class="r">Filter</th><th class="r">Raw sensors</th></tr></thead><tbody id="tb"></tbody></table><p style="font-size:13px;color:var(--dim)">Share landed. 500 flights each in normal conditions, 150 each otherwise, all with random numbers never used while tuning. A landing means under 4 m/s down, under 2 m/s sideways, under 6 degrees of tilt and within 20 m of the center. Raw sensors means the last GPS fix carried forward, radar height and an uncorrected gyro, so it has no answer when GPS drops out.</p></div></div></div>
-<div class="sec"><h2>How it works</h2><ol><li><b>Physics.</b> Position, spin, fuel use, thrust, drag and gusting wind, stepped 100 times a second. The engine cannot throttle low enough to hover, so it gets one try.</li><li><b>Kalman filter.</b> It tracks 18 numbers: position, speed, tilt, two sensor biases and GPS drift. Between GPS fixes it adds up acceleration. Each new reading pulls the estimate by an amount set by how uncertain each side is.</li><li><b>Guidance.</b> It lights the engine at the point where steady braking just stops the rocket at the ground.</li><li><b>Steering backwards.</b> Falling fast, leaning right pushes the rocket left, because air on the body beats the engine. Slower down, that flips. The guidance adds up both effects before choosing a lean.</li><li><b>Checking itself.</b> It compares the push it feels with the push it ordered, so it can make up for a weak engine and for wind it cannot see.</li></ol>
-<h2 style="margin-top:34px">What this is not</h2><p>The rocket is made of round numbers, not a real vehicle. There is no fuel slosh, bending, engine start-up failure or landing-leg physics, and the ground is flat. The filter is told the correct noise levels of the sensors, which a real one would have to learn.</p></div>
-<footer>Physics, filter and guidance are one plain JavaScript file with no libraries. The 3D view uses three.js (MIT). Built with AI assistance.</footer>
-<script src="three.js"></script><script src="../sim.js"></script><script src="results.js"></script><script src="view.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stick the landing</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="stage">
+  <canvas id="gl" aria-label="3D view of a rocket booster falling toward a ship"></canvas>
+  <div id="marks" aria-hidden="true"></div>
+  <header><h1>Stick the landing</h1><p>A rocket booster falls from 60 km. It has one engine burn left, and a moving ship to stand on.</p></header>
+  <div id="now" role="status"></div>
+  <dl id="tele"><dt>Height</dt><dd id="th"></dd><dt>Speed</dt><dd id="tv"></dd><dt>Lean</dt><dd id="tl"></dd><dt>Fuel</dt><dd id="tf"></dd></dl>
+  <aside id="mind">
+    <h2>What the computer is planning</h2>
+    <canvas id="chart" aria-label="Engine power so far and the power planned until touchdown"></canvas>
+    <p id="solve"></p>
+    <h2>What it thinks</h2>
+    <dl><dt>Position</dt><dd id="kp"></dd><dt>Wind</dt><dd id="kw"></dd></dl>
+  </aside>
+  <div id="end" role="status"></div>
+  <div id="keys"><kbd>Space</kbd> lights the engine. Hold it for more power. The computer handles the lean.</div>
+  <div id="bar">
+    <button id="go" class="main">Fly again</button><button id="pause">Pause</button>
+    <span class="seg" id="speed"><button data-v="0.25">¼×</button><button data-v="1" aria-pressed="true">1×</button><button data-v="4">4×</button></span>
+    <label>Who steers <select id="pilot"><option value="plan">The planner</option><option value="poly">Apollo-style formula</option><option value="hand">You</option></select></label>
+    <label>View <select id="view"><option value="auto">Director</option><option value="chase">Follow</option><option value="fin">On the booster</option><option value="ship">On the ship</option></select></label>
+    <label>Wind <input id="wind" type="range" min="0" max="18" step="1" value="8"><output id="windv"></output></label>
+    <label>Break something <select id="fault"><option value="">Nothing</option><optgroup label="Real accidents"><option value="leg">Jason-3, 2016: a leg doesn't lock</option><option value="fins">CRS-16, 2018: fins freeze</option><option value="noLight">Falcon Heavy, 2018: engine won't light</option></optgroup><optgroup label="More"><option value="engineOut">One engine out in the entry burn</option><option value="gps">GPS dies at 3 km</option><option value="valve">Sticky throttle</option><option value="gust">Sudden gust at 300 m</option></optgroup></select></label>
+    <button id="many">200 landings at once</button>
+  </div>
+</section>
+<main>
+  <section id="real"><div><h2>Does it fall like a real Falcon 9?</h2><p id="realtext"></p></div><div id="realchart"></div></section>
+  <section id="score"><div><h2>How often does it stand?</h2><p id="scoretext"></p></div><div id="table"></div></section>
+  <section id="late"><div><h2>How late can you light the engine?</h2><p id="latetext"></p></div><div id="latechart"></div></section>
+  <section id="how"><h2>How it works</h2><div class="cols">
+    <div><h3>Plan</h3><p>Twice a second the computer solves for the best way down: a push for each of 21 moments that stops the booster on the deck, never asks for more or less than the engine can give, and never leans too far. An engine that can't go below 40% makes this a hard kind of problem. A 2007 result by Açıkmeşe and Ploen turns it into an easy kind, a cone program. The solver is written from scratch and takes about 5 ms.</p></div>
+    <div><h3>Lean the wrong way</h3><p>At high speed, leaning right moves the booster <i>left</i>. Air hits the tilted body harder than the engine pushes. Below roughly 130 m/s the engine wins and steering flips. The plan carries that switch in its math.</p></div>
+    <div><h3>Feel the wind</h3><p>Nothing on board measures wind. The computer starts from a forecast that is a few m/s off, sees how far it was pushed off its last plan, and works out the real wind from that.</p></div>
+    <div><h3>Know where it is</h3><p>A Kalman filter with 18 unknowns blends a drifting motion sensor, GPS and a radar altimeter. It also tracks how wrong it might be.</p></div>
+    <div><h3>Stand up</h3><p>Four legs are stiff springs with a crushable core, sliding with friction on a deck that heaves and rolls. Nothing decides "landed" by rule. It either stays standing or it doesn't.</p></div>
+    <div><h3>Miss on purpose</h3><p>Until the engine is confirmed running, it aims at the water beside the ship. If the engine never lights, the ship survives.</p></div>
+  </div></section>
+  <section id="limits"><h2>What this is not</h2><p id="limittext"></p></section>
+  <footer>Physics, filter, solver and steering are plain JavaScript with no libraries. <a href="https://threejs.org">three.js</a> draws the solid parts. Webcast numbers: <a href="https://github.com/shahar603/Telemetry-Data">shahar603/Telemetry-Data</a>. Not connected with SpaceX. Built with AI assistance.</footer>
+</main>
+<script src="three.js"></script><script src="../planner.js"></script><script src="../sim.js"></script><script src="results.js"></script>
+<script src="scene.js"></script><script src="app.js"></script><script src="charts.js"></script>
+</body>
+</html>

@@ -1,16 +1,18 @@
-/* Many landings on seeds never used while tuning (tuning used 1-40). node montecarlo.js run <part> <parts>, then node montecarlo.js merge */
-const fs=require("fs"),{Flight}=require("./sim.js");
-const C=[];const add=(name,n,o)=>C.push({name,n,o});
-for(const nav of["kalman","raw","truth"])add("normal|"+nav,500,{nav});
-for(const w of[0,3,9,12])for(const nav of["kalman","raw"])add("wind "+w+"|"+nav,150,{nav,wind:w,gust:w/4});
-const F={"GPS lost below 1500 m":{gps:1500},"GPS lost below 300 m":{gps:300},"Radar altimeter dead":{radar:1e9},"Engine 15% weak":{thrust:1e9},"Engine nozzle stuck below 100 m":{gimbal:100},"14 m/s side gust below 200 m":{gust:200}};
-for(const f in F)for(const nav of["kalman","raw"])add(f+"|"+nav,150,{nav,faults:F[f]});
-if(process.argv[2]==="run"){const part=+process.argv[3],parts=+process.argv[4],out=[];let j=0;
- for(const c of C)for(let i=0;i<c.n;i++)if(j++%parts===part){const r=new Flight({seed:20001+i,...c.o}).run();out.push([c.name,i,+r.ok,+r.down.toFixed(3),+r.side.toFixed(3),+(r.tilt*57.29578).toFixed(2),+r.x.toFixed(2),+r.y.toFixed(2),+r.fuel.toFixed(0),+r.nees.toFixed(2),r.why.join("+")]);}
- fs.writeFileSync(`/tmp/rocket_mc_${part}.json`,JSON.stringify(out));console.log(part,out.length);}
-else{const all=[];for(const f of fs.readdirSync("/tmp"))if(/^rocket_mc_\d+\.json$/.test(f))all.push(...JSON.parse(fs.readFileSync("/tmp/"+f)));
- const wil=(k,n)=>{const z=1.96,p=k/n,d=1+z*z/n,m=(p+z*z/2/n)/d,h=z*Math.sqrt(p*(1-p)/n+z*z/4/n/n)/d;return[m-h,m+h].map(x=>+x.toFixed(3));},med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],R={};
- for(const c of C){const r=all.filter(x=>x[0]===c.name);if(r.length!==c.n)throw Error(c.name+" "+r.length);const k=r.reduce((s,x)=>s+x[2],0),why={};r.forEach(x=>x[10]&&x[10].split("+").forEach(w=>why[w]=(why[w]||0)+1));
-  R[c.name]={n:c.n,ok:k,rate:+(k/c.n).toFixed(3),ci:wil(k,c.n),down:med(r.map(x=>x[3])),side:med(r.map(x=>x[4])),tilt:med(r.map(x=>x[5])),miss:med(r.map(x=>Math.hypot(x[6],x[7]))),nees:+(r.reduce((s,x)=>s+x[9],0)/c.n).toFixed(2),why,pts:/^normal/.test(c.name)?r.sort((a,b)=>a[1]-b[1]).map(x=>[x[6],x[7],x[2]]):undefined};
-  console.log(c.name.padEnd(42),`${k}/${c.n}`,R[c.name].ci.join("-"),"down",R[c.name].down,"side",R[c.name].side,"miss",R[c.name].miss.toFixed(1),"nees",R[c.name].nees,JSON.stringify(why));}
- fs.writeFileSync("web/results.js","window.MC="+JSON.stringify(R)+";\n");}
+/* The final test. Settings were frozen before this ran; flights use random numbers never seen while tuning (seeds 50,001 up).
+   node montecarlo.js run WORKER WORKERS   then   node montecarlo.js merge */
+const fs=require("fs"),path=require("path"),R=require("./sim.js"),dir=path.join(__dirname,"runs"),FIRST=50001;
+const sea=w=>.5+w*.125,base={wind:8,sea:1.5},JOBS=[["normal",{},300],["formula",{guide:"poly"},200],["raw",{nav:"raw"},60]];
+for(const w of [0,4,11,14,17])JOBS.push(["wind"+w,{wind:w,sea:sea(w)},60],["formula-wind"+w,{guide:"poly",wind:w,sea:sea(w)},60]);
+for(const f of [.6,.65,.75,.8,.85,.9,.95])JOBS.push(["light"+f,{f},80]);
+for(const [k,v] of Object.entries({leg:true,fins:9000,noLight:true,engineOut:60000,gps:3000,valve:4000,gust:300}))JOBS.push([k,{faults:{[k]:v}},60]);
+function fly(name,o,i){const f=new R.Flight({...base,...o,seed:FIRST+i}),track=name==="normal"&&i<200?[]:null;while(!f.done){f.step();if(track&&f.lit!==null&&(f.n%50===0||f.done)&&f.t-f.lit<60){const M=R.Q.mat(f.q);track.push([Math.round(f.p[0]*10),Math.round(f.p[1]*10),Math.round(f.p[2]*10),Math.round(M[2]*1000),Math.round(M[5]*1000)]);}}
+ const r=f.result;for(const k in r)if(typeof r[k]==="number")r[k]=+r[k].toFixed(3);return{name,i,...r,...(track?{track,lit:+f.lit.toFixed(2)}:{})};}
+const list=[];for(const [n,o,c] of JOBS)for(let i=0;i<c;i++)list.push([n,o,i]);
+if(process.argv[2]==="run"){fs.mkdirSync(dir,{recursive:true});const w=+process.argv[3],W=+process.argv[4],file=path.join(dir,`part${w}.jsonl`),seen=new Set(fs.readdirSync(dir).filter(f=>/^part/.test(f)).flatMap(f=>fs.readFileSync(path.join(dir,f),"utf8").split("\n").filter(Boolean).map(x=>{x=JSON.parse(x);return x.name+":"+x.i;})));
+ list.forEach(([n,o,i],k)=>{if(k%W===w&&!seen.has(n+":"+i))fs.appendFileSync(file,JSON.stringify(fly(n,o,i))+"\n");});}
+else{const rows=fs.readdirSync(dir).filter(f=>/^part/.test(f)).flatMap(f=>fs.readFileSync(path.join(dir,f),"utf8").trim().split("\n").map(JSON.parse)),T={};const has=new Set();for(const r of rows){if(has.has(r.name+":"+r.i))continue;has.add(r.name+":"+r.i);(T[r.name]=T[r.name]||[]).push(r);}
+ const wilson=(k,n)=>{const z=1.96,p=k/n,d=1+z*z/n,c=p+z*z/2/n,s=z*Math.sqrt(p*(1-p)/n+z*z/4/n/n);return[(c-s)/d,(c+s)/d];},q=(a,p)=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(a.length*p))]:null;},out={};
+ for(const [n,o,c] of JOBS){const a=(T[n]||[]).filter(r=>r.i<c),ok=a.filter(r=>r.ok),why={};if(a.length!==c)console.log("INCOMPLETE",n,a.length,"of",c);for(const r of a)if(!r.ok)why[r.why]=(why[r.why]||0)+1;out[n]={n:a.length,ok:ok.length,ci:wilson(ok.length,a.length||1).map(x=>+x.toFixed(3)),why,down:q(ok.map(r=>r.down),.5),side:q(ok.map(r=>r.side),.5),miss:q(a.map(r=>r.miss),.5),fuel:q(ok.map(r=>r.fuel),.5),lit:q(a.map(r=>r.litH),.5),burn:q(ok.map(r=>r.burn),.5),nees:+(a.reduce((s,r)=>s+r.nees,0)/a.length).toFixed(2)};}
+ const crowd=(T.normal||[]).filter(r=>r.track).sort((a,b)=>a.i-b.i).map(r=>({ok:r.ok?1:0,t:r.lit,p:r.track.flat()}));const d=JSON.parse(fs.readFileSync(path.join(__dirname,"data/drag.json")));
+ fs.writeFileSync(path.join(__dirname,"results.json"),JSON.stringify(out,null,1));fs.writeFileSync(path.join(__dirname,"web/results.js"),"window.RESULTS="+JSON.stringify({test:out,crowd,real:d,burns:JSON.parse(fs.readFileSync(path.join(__dirname,"data/burns.json")))})+";\n");
+ for(const n in out)console.log(n.padEnd(16),`${out[n].ok}/${out[n].n}`,(100*out[n].ok/out[n].n).toFixed(0)+"%",out[n].ci.map(x=>(100*x).toFixed(0)).join("-"),JSON.stringify(out[n].why),"down",out[n].down,"miss",out[n].miss,"fuel",out[n].fuel,"nees",out[n].nees);}
